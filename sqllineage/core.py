@@ -14,42 +14,6 @@ TEMP_TABLE_TOKENS = ('WITH', )
 
 class LineageParser(object):
 
-    def __init__(self, sql: str, encoding=None):
-        self._encoding = encoding
-        self._source_tables = set()
-        self._target_tables = set()
-        self._stmt = sqlparse.parse(sql, self._encoding)
-        for stmt in self._stmt:
-            self._extract_from_token(stmt)
-        self._tmp_tables = self._source_tables.intersection(self._target_tables)
-        self._source_tables -= self._tmp_tables
-        self._target_tables -= self._tmp_tables
-
-    def __str__(self):
-        return """Statements(#): {stmt_cnt}
-Source Tables:
-    {source_tables}
-Target Tables:
-    {target_tables}
-""".format(stmt_cnt=len(self.statements), source_tables="\n    ".join(self.source_tables),
-           target_tables="\n    ".join(self.target_tables))
-
-    @property
-    def statements_parsed(self) -> List[Statement]:
-        return self._stmt
-
-    @property
-    def statements(self) -> List[str]:
-        return [sqlparse.format(s.value) for s in self.statements_parsed]
-
-    @property
-    def source_tables(self) -> Set[str]:
-        return self._source_tables
-
-    @property
-    def target_tables(self) -> Set[str]:
-        return self._target_tables
-
     def _extract_from_token(self, token: Token):
         source_table_token_flag = target_table_token_flag = temp_table_token_flag = False
         for sub_token in token.tokens:
@@ -103,6 +67,42 @@ Target Tables:
                     self._target_tables.add(sub_token.get_real_name())
                     self._extract_from_token(sub_token)
                     temp_table_token_flag = False
+
+    @property
+    def statements_parsed(self) -> List[Statement]:
+        return self._stmt
+
+    def __init__(self, sql: str, encoding=None):
+        self._encoding = encoding
+        self._source_tables = set()
+        self._target_tables = set()
+        self._stmt = sqlparse.parse(sql, self._encoding)
+        for stmt in self._stmt:
+            self._extract_from_token(stmt)
+        self._tmp_tables = self._source_tables.intersection(self._target_tables)
+        self._source_tables -= self._tmp_tables
+        self._target_tables -= self._tmp_tables
+
+    def __str__(self):
+        return """Statements(#): {stmt_cnt}
+Source Tables:
+    {source_tables}
+Target Tables:
+    {target_tables}
+""".format(stmt_cnt=len(self.statements), source_tables="\n    ".join(self.source_tables),
+           target_tables="\n    ".join(self.target_tables))
+
+    @property
+    def source_tables(self) -> Set[str]:
+        return self._source_tables
+
+    @property
+    def statements(self) -> List[str]:
+        return [sqlparse.format(s.value) for s in self.statements_parsed]
+
+    @property
+    def target_tables(self) -> Set[str]:
+        return self._target_tables
 
 
 def main():
