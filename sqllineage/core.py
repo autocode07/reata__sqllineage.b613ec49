@@ -55,19 +55,6 @@ Target Tables:
         for sub_token in token.tokens:
             if isinstance(sub_token, TokenList):
                 self._extract_from_token(sub_token)
-            if sub_token.ttype in Keyword:
-                if sub_token.normalized in SOURCE_TABLE_TOKENS:
-                    source_table_token_flag = True
-                elif sub_token.normalized in TARGET_TABLE_TOKENS:
-                    target_table_token_flag = True
-                elif sub_token.normalized in TEMP_TABLE_TOKENS:
-                    temp_table_token_flag = True
-                continue
-            elif isinstance(sub_token, Identifier) and sub_token.normalized == "OVERWRITE" \
-                    and sub_token.get_alias() is not None:
-                # overwrite can't be parsed as Keyword, manual walk around
-                self._target_tables.add(sub_token.get_alias())
-                continue
             if source_table_token_flag:
                 if sub_token.ttype == Whitespace:
                     continue
@@ -81,28 +68,6 @@ Target Tables:
                     else:
                         self._source_tables.add(sub_token.get_real_name())
                     source_table_token_flag = False
-            elif target_table_token_flag:
-                if sub_token.ttype == Whitespace:
-                    continue
-                elif isinstance(sub_token, Function):
-                    # insert into tab (col1, col2), tab (col1, col2) will be parsed as Function
-                    # referring https://github.com/andialbrecht/sqlparse/issues/483 for further information
-                    assert isinstance(sub_token.token_first(), Identifier)
-                    self._target_tables.add(sub_token.token_first().get_real_name())
-                    target_table_token_flag = False
-                else:
-                    assert isinstance(sub_token, Identifier)
-                    self._target_tables.add(sub_token.get_real_name())
-                    target_table_token_flag = False
-            elif temp_table_token_flag:
-                if sub_token.ttype == Whitespace:
-                    continue
-                else:
-                    assert isinstance(sub_token, Identifier)
-                    self._source_tables.add(sub_token.get_real_name())
-                    self._target_tables.add(sub_token.get_real_name())
-                    self._extract_from_token(sub_token)
-                    temp_table_token_flag = False
 
 
 def main():
