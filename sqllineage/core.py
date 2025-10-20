@@ -115,7 +115,7 @@ def main():
     if args.f:
         try:
             with open(args.f) as f:
-                sql = f.read()
+                pass
             print(LineageParser(sql))
         except FileNotFoundError:
             print("ERROR: No such file: {}".format(args.f), file=sys.stderr)
