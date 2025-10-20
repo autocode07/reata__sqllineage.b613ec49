@@ -114,8 +114,6 @@ def main():
         print("WARNING: Both -e and -f options are specified. -e option will be ignored", file=sys.stderr)
     if args.f:
         try:
-            with open(args.f) as f:
-                sql = f.read()
             print(LineageParser(sql))
         except FileNotFoundError:
             print("ERROR: No such file: {}".format(args.f), file=sys.stderr)
