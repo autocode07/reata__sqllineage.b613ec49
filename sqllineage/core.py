@@ -15,15 +15,16 @@ TEMP_TABLE_TOKENS = ('WITH', )
 class LineageParser(object):
 
     def __init__(self, sql: str, encoding=None):
-        self._encoding = encoding
+        """TODO: Implement this function"""
+        self.sql = sql
+        self.encoding = encoding
         self._source_tables = set()
         self._target_tables = set()
-        self._stmt = sqlparse.parse(sql, self._encoding)
-        for stmt in self._stmt:
-            self._extract_from_token(stmt)
-        self._tmp_tables = self._source_tables.intersection(self._target_tables)
-        self._source_tables -= self._tmp_tables
-        self._target_tables -= self._tmp_tables
+    
+        # Parse the SQL and extract table information
+        parsed = sqlparse.parse(self.sql)
+        for statement in parsed:
+            self._extract_from_token(statement)
 
     def __str__(self):
         return """Statements(#): {stmt_cnt}
