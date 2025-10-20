@@ -40,7 +40,8 @@ Target Tables:
 
     @property
     def statements(self) -> List[str]:
-        return [sqlparse.format(s.value) for s in self.statements_parsed]
+        """TODO: Implement this function"""
+        pass
 
     @property
     def source_tables(self) -> Set[str]:
