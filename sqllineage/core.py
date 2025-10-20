@@ -106,25 +106,33 @@ Target Tables:
 
 
 def main():
-    parser = argparse.ArgumentParser(prog='sqllineage', description='SQL Lineage Parser.')
-    parser.add_argument('-e', metavar='<quoted-query-string>', help='SQL from command line')
-    parser.add_argument('-f', metavar='<filename>', help='SQL from files')
+    """TODO: Implement this function"""
+    parser = argparse.ArgumentParser(description='Parse SQL to extract table lineage')
+    parser.add_argument('--file', '-f', type=str, help='SQL file to parse (if not provided, reads from stdin)')
+    parser.add_argument('--encoding', '-e', type=str, default=None, help='File encoding')
+    
     args = parser.parse_args()
-    if args.e and args.f:
-        print("WARNING: Both -e and -f options are specified. -e option will be ignored", file=sys.stderr)
-    if args.f:
-        try:
-            with open(args.f) as f:
-                sql = f.read()
-            print(LineageParser(sql))
-        except FileNotFoundError:
-            print("ERROR: No such file: {}".format(args.f), file=sys.stderr)
-        except PermissionError:
-            print("ERROR: Permission denied when reading file '{}'".format(args.f), file=sys.stderr)
-    elif args.e:
-        print(LineageParser(args.e))
-    else:
-        parser.print_help()
+    
+    try:
+        if args.file:
+            with open(args.file, 'r', encoding=args.encoding) as f:
+                sql_content = f.read()
+        else:
+            sql_content = sys.stdin.read()
+        
+        if not sql_content.strip():
+            print("No SQL content provided", file=sys.stderr)
+            sys.exit(1)
+        
+        lineage_parser = LineageParser(sql_content, args.encoding)
+        print(lineage_parser)
+        
+    except FileNotFoundError:
+        print(f"Error: File '{args.file}' not found", file=sys.stderr)
+        sys.exit(1)
+    except Exception as e:
+        print(f"Error parsing SQL: {e}", file=sys.stderr)
+        sys.exit(1)
 
 
 if __name__ == "__main__":
