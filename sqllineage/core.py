@@ -36,7 +36,8 @@ Target Tables:
 
     @property
     def statements_parsed(self) -> List[Statement]:
-        return self._stmt
+        """TODO: Implement this function"""
+        pass
 
     @property
     def statements(self) -> List[str]:
