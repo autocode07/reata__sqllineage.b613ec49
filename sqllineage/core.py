@@ -70,8 +70,6 @@ Target Tables:
                 continue
             if source_table_token_flag:
                 if sub_token.ttype == Whitespace:
-                    continue
-                else:
                     assert isinstance(sub_token, Identifier)
                     if isinstance(sub_token.token_first(), Parenthesis):
                         # SELECT col1 FROM (SELECT col2 FROM tab1) dt, the subquery will be parsed as Identifier
@@ -81,6 +79,8 @@ Target Tables:
                     else:
                         self._source_tables.add(sub_token.get_real_name())
                     source_table_token_flag = False
+                else:
+                    continue
             elif target_table_token_flag:
                 if sub_token.ttype == Whitespace:
                     continue
