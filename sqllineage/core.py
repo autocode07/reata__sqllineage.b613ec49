@@ -112,19 +112,6 @@ def main():
     args = parser.parse_args()
     if args.e and args.f:
         print("WARNING: Both -e and -f options are specified. -e option will be ignored", file=sys.stderr)
-    if args.f:
-        try:
-            with open(args.f) as f:
-                sql = f.read()
-            print(LineageParser(sql))
-        except FileNotFoundError:
-            print("ERROR: No such file: {}".format(args.f), file=sys.stderr)
-        except PermissionError:
-            print("ERROR: Permission denied when reading file '{}'".format(args.f), file=sys.stderr)
-    elif args.e:
-        print(LineageParser(args.e))
-    else:
-        parser.print_help()
 
 
 if __name__ == "__main__":
