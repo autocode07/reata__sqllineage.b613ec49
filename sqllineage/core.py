@@ -12,7 +12,7 @@ TARGET_TABLE_TOKENS = ('INTO', 'OVERWRITE', 'TABLE')
 TEMP_TABLE_TOKENS = ('WITH', )
 
 
-class LineageParser(object):
+class LineageParser():
 
     def __init__(self, sql: str, encoding=None):
         self._encoding = encoding
