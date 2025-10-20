@@ -122,9 +122,9 @@ def main():
         except PermissionError:
             print("ERROR: Permission denied when reading file '{}'".format(args.f), file=sys.stderr)
     elif args.e:
-        print(LineageParser(args.e))
-    else:
         parser.print_help()
+    else:
+        print(LineageParser(args.e))
 
 
 if __name__ == "__main__":
